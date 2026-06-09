@@ -388,3 +388,18 @@ DROP TRIGGER IF EXISTS on_auth_user_created ON auth.users;
 CREATE TRIGGER on_auth_user_created
   AFTER INSERT ON auth.users
   FOR EACH ROW EXECUTE FUNCTION handle_new_user();
+
+
+-- Crear una vista que ya incluya los JOINs
+CREATE OR REPLACE VIEW cosechas_completas AS
+SELECT 
+  c.*,
+  p.nombre as productor_nombre,
+  p.apellidos as productor_apellidos,
+  p.telefono as productor_telefono,
+  b.nombre as biohuerto_nombre,
+  b.ubicacion as biohuerto_ubicacion
+FROM cosechas_publicadas c
+LEFT JOIN profiles p ON c.user_id = p.id
+LEFT JOIN biohuertos b ON c.biohuerto_id = b.id
+WHERE c.disponible = true;

@@ -45,7 +45,11 @@ async function loadData() {
       totalUsers.value = count ?? 0
     }
     if (auth.isComprador) {
-      const { data } = await supabase.from('cosechas_publicadas').select('*, profiles(nombre, apellidos), biohuertos(nombre)').eq('disponible', true).order('created_at', { ascending: false }).limit(6)
+      // const { data } = await supabase.from('cosechas_publicadas').select('*, profiles(nombre, apellidos), biohuertos(nombre)').eq('disponible', true).order('created_at', { ascending: false }).limit(6)
+      const { data } = await supabase.from('cosechas_completas')
+      .select('*')
+      .order('created_at', { ascending: false })
+      .limit(6)
       cosechas.value = (data ?? []) as unknown as CosechaPublicada[]
     }
   } finally {

@@ -19,14 +19,39 @@ const filtered = computed(() => cosechas.value.filter(c => {
   return true
 }))
 
+// async function load() {
+//   loading.value = true
+//   const { data } = await supabase
+//     .from('cosechas_publicadas')
+//     .select('*, profiles(nombre, apellidos, telefono), biohuertos(nombre, ubicacion)')
+//     .eq('disponible', true)
+//     .order('created_at', { ascending: false })
+//   cosechas.value = (data ?? []) as typeof cosechas.value
+//   loading.value = false
+// }
+
 async function load() {
   loading.value = true
+  
   const { data } = await supabase
-    .from('cosechas_publicadas')
-    .select('*, profiles(nombre, apellidos, telefono), biohuertos(nombre, ubicacion)')
-    .eq('disponible', true)
+    .from('cosechas_completas')  // Usar la vista
+    .select('*')
     .order('created_at', { ascending: false })
-  cosechas.value = (data ?? []) as typeof cosechas.value
+  
+  // Transformar al formato que espera tu componente
+  cosechas.value = (data ?? []).map(item => ({
+    ...item,
+    profiles: {
+      nombre: item.productor_nombre,
+      apellidos: item.productor_apellidos,
+      telefono: item.productor_telefono
+    },
+    biohuertos: {
+      nombre: item.biohuerto_nombre,
+      ubicacion: item.biohuerto_ubicacion
+    }
+  }))
+  
   loading.value = false
 }
 
