@@ -21,6 +21,7 @@ const form = ref(defaultForm())
 
 async function load() {
   const { data: { user } } = await supabase.auth.getUser();
+  if (!user) return
   loading.value = true
     const [ch, bh, cv] = await Promise.all([
       supabase
