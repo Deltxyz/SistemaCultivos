@@ -20,9 +20,14 @@ const defaultForm = () => ({
 const form = ref(defaultForm())
 
 async function load() {
+  const { data: { user } } = await supabase.auth.getUser();
   loading.value = true
-  const [ch, bh, cv] = await Promise.all([
-    supabase.from('cosechas_publicadas').select('*').order('created_at', { ascending: false }),
+    const [ch, bh, cv] = await Promise.all([
+      supabase
+    .from('cosechas_publicadas')
+    .select('*')
+    .eq('user_id', user.id)
+    .order('created_at', { ascending: false }),
     supabase.from('biohuertos').select('id, nombre').eq('activo', true),
     supabase.from('cultivos').select('id, especie, biohuerto_id').eq('activo', true),
   ])
